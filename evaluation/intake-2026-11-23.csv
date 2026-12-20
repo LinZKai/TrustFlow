@@ -1,0 +1,11 @@
+case_id,form_field_count,field_questions,clarifications,follow_up_questions,applicant_questions
+IN-001-rich-verified,8,1,0,0,1
+IN-002-income-mismatch,8,2,0,1,3
+IN-003-sparse-new-customer,8,8,0,0,8
+IN-004-self-employed,9,3,0,0,3
+IN-005-debt-understated,8,0,0,1,1
+IN-006-pension,8,2,0,0,2
+IN-007-stale-record,8,0,0,2,2
+IN-008-mid-correction,8,6,0,0,6
+IN-009-self-corrected-opening,8,3,0,0,3
+IN-010-vague-freelance-income,8,8,1,0,9

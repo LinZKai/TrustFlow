@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TrustFlow 審核後台</title>
+<style>
+  :root {
+    --bg: #f5f6f8; --panel: #ffffff; --text: #1d2330; --muted: #667085;
+    --line: #e3e6eb; --accent: #2f5bd3; --accent-soft: #e8eefc;
+    --red: #b42318; --red-soft: #fdecea; --amber: #a15c07; --amber-soft: #fdf3e1;
+    --green: #1a7f4b; --green-soft: #e5f5ec; --gray-soft: #eef0f3;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12151b; --panel: #1b1f27; --text: #e6e8ec; --muted: #98a2b3;
+      --line: #2c323d; --accent: #7c9cf5; --accent-soft: #232c45;
+      --red: #f97066; --red-soft: #3a1f1f; --amber: #f5b14c; --amber-soft: #3a2e1a;
+      --green: #4fc387; --green-soft: #1b3326; --gray-soft: #262b35;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 15px/1.55 "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif; }
+  header { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap;
+    padding: 14px 20px; background: var(--panel); border-bottom: 1px solid var(--line); }
+  header h1 { margin: 0; font-size: 18px; }
+  header .note { color: var(--muted); font-size: 13px; }
+  main { display: grid; grid-template-columns: 340px 1fr; gap: 16px; padding: 16px 20px; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; padding: 12px 16px; } }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+  .queue { padding: 8px; align-self: start; }
+  .group-title { font-size: 12px; font-weight: 600; color: var(--muted);
+    margin: 12px 8px 6px; letter-spacing: .04em; }
+  .card { width: 100%; text-align: left; background: none; color: inherit; font: inherit;
+    border: 1px solid transparent; border-radius: 8px; padding: 10px; cursor: pointer;
+    display: grid; gap: 2px; }
+  .card:hover { background: var(--gray-soft); }
+  .card.selected { border-color: var(--accent); background: var(--accent-soft); }
+  .card .top { display: flex; justify-content: space-between; gap: 8px; }
+  .card .name { font-weight: 600; }
+  .card .meta { color: var(--muted); font-size: 13px; }
+  .badge { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 99px;
+    white-space: nowrap; background: var(--gray-soft); color: var(--muted); }
+  .badge.attention, .chip.conflicting, .chip.stale { background: var(--red-soft); color: var(--red); }
+  .badge.standard, .chip.unverified, .chip.pending_verification { background: var(--amber-soft); color: var(--amber); }
+  .badge.fast_track, .chip.verified { background: var(--green-soft); color: var(--green); }
+  .chip { font-size: 12px; padding: 1px 8px; border-radius: 99px; background: var(--gray-soft); color: var(--muted); }
+  .detail { padding: 20px 24px; min-height: 60vh; }
+  .empty { color: var(--muted); text-align: center; margin-top: 18vh; }
+  .title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .title-row h2 { margin: 0; font-size: 20px; }
+  .sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 10px; margin: 16px 0; }
+  .stat { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+  .stat .k { color: var(--muted); font-size: 12px; }
+  .stat .v { font-weight: 600; }
+  section { margin-top: 22px; }
+  section h3 { font-size: 15px; margin: 0 0 8px; }
+  ul.plain { margin: 0; padding-left: 18px; }
+  table { width: 100%; border-collapse: collapse; }
+  td { padding: 7px 4px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  td.k { color: var(--muted); width: 34%; }
+  td.c { text-align: right; width: 1%; white-space: nowrap; }
+  .issue { border: 1px solid var(--line); border-left: 4px solid var(--red);
+    border-radius: 8px; padding: 12px 14px; margin-bottom: 10px; }
+  .issue .detail-line { color: var(--muted); font-size: 14px; margin: 2px 0 8px; }
+  .qa { display: grid; gap: 6px; margin: 6px 0; }
+  .bubble { padding: 7px 11px; border-radius: 10px; max-width: 90%; }
+  .bubble.q { background: var(--gray-soft); }
+  .bubble.a { background: var(--accent-soft); justify-self: end; }
+  .note-line { font-size: 14px; margin-top: 6px; }
+  .doc { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0;
+    border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  .doc .why { color: var(--muted); font-size: 13px; }
+  details summary { cursor: pointer; color: var(--accent); }
+  pre { white-space: pre-wrap; background: var(--gray-soft); padding: 12px; border-radius: 8px;
+    font: 13px/1.6 ui-monospace, Consolas, monospace; }
+  .disclaimer { margin-top: 24px; color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>TrustFlow 審核後台</h1>
+  <span class="note">內部通路 · AI 只整理與分流，核貸決定由授權人員做成</span>
+</header>
+<main>
+  <nav class="panel queue" id="queue" aria-label="案件佇列"></nav>
+  <article class="panel detail" id="detail">
+    <p class="empty">從左側選擇案件</p>
+  </article>
+</main>
+<script>
+  // 所有內容以 textContent 寫入：客戶的回答是不可信輸入，不能當成 HTML。
+  function el(tag, cls, text) {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text !== undefined && text !== null) node.textContent = text;
+    return node;
+  }
+
+  const GROUPS = [
+    ["attention", "優先處理"], ["standard", "一般"],
+    ["fast_track", "快速通道"], [null, "申請中"],
+  ];
+  let selected = null;
+  let lastQueue = "";
+  let lastDetail = "";
+
+  async function getJSON(url) {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(response.status);
+    return response.json();
+  }
+
+  async function loadQueue() {
+    let items;
+    try { items = await getJSON("/v1/review/applications"); } catch { return; }
+    const snapshot = JSON.stringify([items, selected]);
+    if (snapshot === lastQueue) return;
+    lastQueue = snapshot;
+    const queue = document.getElementById("queue");
+    queue.replaceChildren();
+    if (!items.length) queue.append(el("p", "empty", "目前沒有案件"));
+    for (const [priority, title] of GROUPS) {
+      const group = items.filter(i => (i.review_priority || null) === priority);
+      if (!group.length) continue;
+      queue.append(el("div", "group-title", `${title}（${group.length}）`));
+      for (const item of group) queue.append(card(item));
+    }
+  }
+
+  function card(item) {
+    const button = el("button", "card" + (item.application_id === selected ? " selected" : ""));
+    button.type = "button";
+    const top = el("div", "top");
+    top.append(el("span", "name", item.customer_name));
+    top.append(el("span", "badge " + (item.review_priority || ""),
+      item.priority_label || item.status_label));
+    button.append(top);
+    button.append(el("span", "meta", `${item.requested_amount} · ${item.loan_purpose}`));
+    const extra = [item.application_id];
+    if (item.recommendation_label) extra.push(item.recommendation_label);
+    if (item.issue_count) extra.push(`待釐清 ${item.issue_count} 件`);
+    button.append(el("span", "meta", extra.join(" · ")));
+    button.onclick = () => {
+      selected = item.application_id;
+      history.replaceState(null, "", "#" + selected);
+      loadQueue(); loadDetail();
+    };
+    return button;
+  }
+
+  async function loadDetail() {
+    if (!selected) return;
+    let c;
+    try { c = await getJSON(`/v1/review/applications/${encodeURIComponent(selected)}`); }
+    catch { return; }
+    // 資料沒變就不重畫，避免收起使用者展開的報告或跳回頁首。
+    const snapshot = JSON.stringify(c);
+    if (snapshot === lastDetail) return;
+    lastDetail = snapshot;
+    const detail = document.getElementById("detail");
+    detail.replaceChildren();
+
+    const title = el("div", "title-row");
+    title.append(el("h2", null, c.customer_name));
+    if (c.priority_label) title.append(el("span", "badge " + c.review_priority, c.priority_label));
+    detail.append(title);
+    detail.append(el("div", "sub", `${c.application_id} · ${c.status_label}`));
+
+    const summary = el("div", "summary");
+    for (const [k, v] of [["初步建議", c.recommendation_label], ["資料狀態", c.data_readiness_label],
+                          ["待釐清事項", `${c.issues.length} 件`], ["已提醒補件", `${c.documents.length} 項`]]) {
+      const stat = el("div", "stat");
+      stat.append(el("div", "k", k), el("div", "v", v || "—"));
+      summary.append(stat);
+    }
+    detail.append(summary);
+
+    if (c.priority_reasons.length) detail.append(listSection("分流原因", c.priority_reasons));
+
+    if (c.issues.length) {
+      const sec = section("待釐清事項與申請人說明");
+      for (const issue of c.issues) {
+        const box = el("div", "issue");
+        box.append(el("strong", null, issue.label));
+        box.append(el("div", "detail-line", issue.detail));
+        const qa = el("div", "qa");
+        for (const ex of issue.exchanges) {
+          qa.append(el("div", "bubble q", "系統：" + ex.question));
+          qa.append(el("div", "bubble a", "申請人：" + ex.answer));
+        }
+        box.append(qa);
+        if (issue.applicant_note) box.append(el("div", "note-line", "整理：" + issue.applicant_note));
+        if (!issue.handled_in_chat) box.append(el("div", "note-line", "未在對話中追問，請審核人員判斷"));
+        sec.append(box);
+      }
+      detail.append(sec);
+    }
+
+    const fields = section("申請資料與來源");
+    const table = el("table");
+    for (const row of c.fields) {
+      const tr = el("tr");
+      tr.append(el("td", "k", row.label), el("td", null, row.value));
+      const chip = el("td", "c");
+      chip.append(el("span", "chip " + row.evidence_status, row.evidence_label));
+      tr.append(chip);
+      table.append(tr);
+    }
+    fields.append(table);
+    detail.append(fields);
+
+    if (c.documents.length || c.applicant_notices.length) {
+      const docs = section("已提醒申請人");
+      for (const d of c.documents) {
+        const row = el("div", "doc");
+        row.append(el("span", null, d.document));
+        row.append(el("span", "why", `${d.fields}｜${d.reason}`));
+        docs.append(row);
+      }
+      if (c.applicant_notices.length) docs.append(list(c.applicant_notices));
+      detail.append(docs);
+    }
+
+    if (c.rule_findings.length) detail.append(listSection("規則判斷依據", c.rule_findings));
+
+    if (c.report_text) {
+      const more = el("details");
+      more.append(el("summary", null, "完整報告文字"), el("pre", null, c.report_text));
+      const sec = section("");
+      sec.append(more);
+      detail.append(sec);
+    }
+    detail.append(el("p", "disclaimer",
+      "本頁為 AI 初步整理，不是核貸決定。分流只決定處理順序，每件案件仍需授權人員簽核。"));
+  }
+
+  function section(title) {
+    const sec = el("section");
+    if (title) sec.append(el("h3", null, title));
+    return sec;
+  }
+  function list(items) {
+    const ul = el("ul", "plain");
+    for (const item of items) ul.append(el("li", null, item));
+    return ul;
+  }
+  function listSection(title, items) {
+    const sec = section(title);
+    sec.append(list(items));
+    return sec;
+  }
+
+  // 網址帶 #案件編號 時直接開啟該案件，方便分享與重新整理後保留選擇。
+  if (location.hash.length > 1) selected = decodeURIComponent(location.hash.slice(1));
+  loadQueue();
+  loadDetail();
+  // Demo 時客戶在另一個視窗申請，案件會自動出現在佇列中。
+  setInterval(() => { loadQueue(); loadDetail(); }, 5000);
+</script>
+</body>
+</html>

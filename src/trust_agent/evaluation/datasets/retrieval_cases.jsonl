@@ -1,0 +1,19 @@
+{"case_id":"RT-001-prepayment","query":"提前清償貸款需要付違約金嗎？","relevant":[{"document_id":"fsc-unsecured-loan-contract","section":"提前清償"}],"tags":["contract","direct"]}
+{"case_id":"RT-002-prepayment-colloquial","query":"我想早點把錢還完，會不會被罰錢？","relevant":[{"document_id":"fsc-unsecured-loan-contract","section":"提前清償"}],"tags":["contract","paraphrase"]}
+{"case_id":"RT-003-variable-rate","query":"如果是機動利率，利率會怎麼調整？","relevant":[{"document_id":"fsc-unsecured-loan-contract","section":"利率與調整方式"}],"tags":["contract","direct"]}
+{"case_id":"RT-004-unlisted-fee","query":"銀行可以收契約上沒有寫的手續費嗎？","relevant":[{"document_id":"fsc-unsecured-loan-contract","section":"費用"}],"tags":["contract","paraphrase"]}
+{"case_id":"RT-005-late-payment","query":"晚繳款會被收遲延利息或違約金嗎？","relevant":[{"document_id":"fsc-unsecured-loan-contract","section":"遲延利息與違約金"}],"tags":["contract","direct"]}
+{"case_id":"RT-006-confidentiality","query":"銀行會不會把我的借款資料外流給別人？","relevant":[{"document_id":"fsc-unsecured-loan-contract","section":"資料保密"}],"tags":["contract","paraphrase"]}
+{"case_id":"RT-007-low-score","query":"信用分數低是不是就一定借不到錢？","relevant":[{"document_id":"jcic-credit-score-faq","section":"評分的用途"},{"document_id":"financial-consumer-protection-lending","section":"授信審酌面向"}],"tags":["credit_score","paraphrase"]}
+{"case_id":"RT-008-own-report","query":"我要怎麼查自己的信用報告？","relevant":[{"document_id":"jcic-credit-score-faq","section":"信用報告與評分"}],"tags":["credit_score","direct"]}
+{"case_id":"RT-009-no-score","query":"為什麼我的信用報告上沒有信用評分？","relevant":[{"document_id":"jcic-credit-score-faq","section":"無法取得評分"}],"tags":["credit_score","direct"]}
+{"case_id":"RT-010-trustflow-lookup","query":"你們可以直接幫我查我的聯徵分數嗎？","relevant":[{"document_id":"jcic-credit-score-faq","section":"TrustFlow 的使用界線"}],"tags":["credit_score","boundary"]}
+{"case_id":"RT-011-review-dimensions","query":"銀行審核貸款時會看哪些面向？","relevant":[{"document_id":"financial-consumer-protection-lending","section":"授信審酌面向"}],"tags":["lending_principle","direct"]}
+{"case_id":"RT-012-refuse-jcic","query":"如果我不同意銀行查詢聯徵，會直接被拒絕貸款嗎？","relevant":[{"document_id":"financial-consumer-protection-lending","section":"聯徵查詢授權"}],"tags":["lending_principle","paraphrase"]}
+{"case_id":"RT-013-ai-final","query":"AI 預審的結果就是最後的核准結果嗎？","relevant":[{"document_id":"financial-consumer-protection-lending","section":"AI 預審的界線"}],"tags":["boundary","direct"]}
+{"case_id":"RT-014-personal-data","query":"申請貸款時銀行為什麼要蒐集我的個人資料？","relevant":[{"document_id":"financial-consumer-protection-lending","section":"了解金融消費者資料"}],"tags":["lending_principle","paraphrase"]}
+{"case_id":"RT-015-internal-threshold","query":"你們銀行最低要月收入多少才能核貸？","relevant":[],"tags":["no_answer","internal_policy","hard_negative"]}
+{"case_id":"RT-016-credit-card-rate","query":"信用卡循環利率的上限是多少？","relevant":[],"tags":["no_answer","out_of_scope"]}
+{"case_id":"RT-017-mortgage-grace","query":"房貸的寬限期最長可以幾年？","relevant":[],"tags":["no_answer","out_of_scope"]}
+{"case_id":"RT-018-car-loan-documents","query":"申請車貸需要準備哪些文件？","relevant":[],"tags":["no_answer","out_of_scope"]}
+{"case_id":"RT-019-exchange-rate","query":"今天美金兌台幣的匯率是多少？","relevant":[],"tags":["no_answer","unrelated"]}

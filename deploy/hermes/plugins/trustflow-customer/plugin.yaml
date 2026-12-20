@@ -1,0 +1,4 @@
+name: trustflow-customer
+version: 0.1.0
+description: "Demo only: /customer <code> switches the simulated online-banking login for TrustFlow."
+author: TrustFlow demo

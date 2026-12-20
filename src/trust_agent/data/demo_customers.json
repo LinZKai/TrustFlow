@@ -1,0 +1,123 @@
+{
+  "notice": "Demo 用虛構客戶。session_token 模擬網銀登入後由通路帶入的身分，不是真實憑證。",
+  "customers": [
+    {
+      "customer_id": "C001",
+      "session_token": "demo-c001",
+      "display_name": "王先生",
+      "is_existing_customer": true,
+      "demo_scenario": "薪轉戶，申請時說的收入與薪轉紀錄相符；只需補年資證明",
+      "bank_records": [
+        {
+          "record_id": "PAY-C001-2610",
+          "record_type": "payroll_deposit",
+          "observed_at": "2026-10-31",
+          "facts": {"income_source_type": "salaried", "monthly_income": 76000, "employer_name": "信任科技"}
+        }
+      ]
+    },
+    {
+      "customer_id": "C002",
+      "session_token": "demo-c002",
+      "display_name": "陳小姐",
+      "is_existing_customer": true,
+      "demo_scenario": "薪轉戶，但申請時說的月收入（例如八萬）高於薪轉紀錄；應標記不一致",
+      "bank_records": [
+        {
+          "record_id": "PAY-C002-2610",
+          "record_type": "payroll_deposit",
+          "observed_at": "2026-10-31",
+          "facts": {"income_source_type": "salaried", "monthly_income": 52000, "employer_name": "晨光設計"}
+        }
+      ]
+    },
+    {
+      "customer_id": "C003",
+      "session_token": "demo-c003",
+      "display_name": "林先生",
+      "is_existing_customer": true,
+      "demo_scenario": "最後一筆薪轉在半年以前（可能已換工作）；紀錄過期，需補最新收入證明",
+      "bank_records": [
+        {
+          "record_id": "PAY-C003-2603",
+          "record_type": "payroll_deposit",
+          "observed_at": "2026-03-31",
+          "facts": {"income_source_type": "salaried", "monthly_income": 61000, "employer_name": "港灣物流"}
+        }
+      ]
+    },
+    {
+      "customer_id": "C004",
+      "session_token": "demo-c004",
+      "display_name": "張小姐",
+      "is_existing_customer": false,
+      "demo_scenario": "非本行客戶，沒有任何紀錄；所有收入與工作資料都需補件",
+      "bank_records": []
+    },
+    {
+      "customer_id": "C005",
+      "session_token": "demo-c005",
+      "display_name": "黃先生",
+      "is_existing_customer": true,
+      "demo_scenario": "自營業者，只有存款往來、沒有薪轉；收入需補報稅資料",
+      "bank_records": []
+    },
+    {
+      "customer_id": "C006",
+      "session_token": "demo-c006",
+      "display_name": "吳先生",
+      "is_existing_customer": true,
+      "demo_scenario": "薪轉戶且有本行信貸；本行債務可佐證，他行債務仍須聯徵",
+      "bank_records": [
+        {
+          "record_id": "PAY-C006-2610",
+          "record_type": "payroll_deposit",
+          "observed_at": "2026-10-31",
+          "facts": {"income_source_type": "salaried", "monthly_income": 90000, "employer_name": "北辰半導體"}
+        },
+        {
+          "record_id": "LOAN-C006-01",
+          "record_type": "own_bank_loan",
+          "observed_at": "2026-11-15",
+          "facts": {"monthly_debt_payment": 15000}
+        }
+      ]
+    },
+    {
+      "customer_id": "C007",
+      "session_token": "demo-c007",
+      "display_name": "李女士",
+      "is_existing_customer": true,
+      "demo_scenario": "退休，月退俸撥入本行帳戶；收入可由撥款紀錄佐證",
+      "bank_records": [
+        {
+          "record_id": "PEN-C007-2610",
+          "record_type": "pension_deposit",
+          "observed_at": "2026-10-31",
+          "facts": {"income_source_type": "pension", "monthly_income": 38000}
+        }
+      ]
+    },
+    {
+      "customer_id": "C008",
+      "session_token": "demo-c008",
+      "display_name": "周先生",
+      "is_existing_customer": true,
+      "demo_scenario": "薪轉戶且本行月付偏高，負債比接近上限；由審核人員判斷",
+      "bank_records": [
+        {
+          "record_id": "PAY-C008-2610",
+          "record_type": "payroll_deposit",
+          "observed_at": "2026-10-31",
+          "facts": {"income_source_type": "salaried", "monthly_income": 48000, "employer_name": "信任科技"}
+        },
+        {
+          "record_id": "LOAN-C008-01",
+          "record_type": "own_bank_loan",
+          "observed_at": "2026-11-15",
+          "facts": {"monthly_debt_payment": 20000}
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "trust-underwriting-agent"
+version = "0.1.0"
+description = "An AI-assisted online underwriting workflow built with LangGraph."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.163,<1.0",
+    "langgraph>=1.0,<2.0",
+    "langgraph-checkpoint-postgres>=3.2,<4.0",
+    "langchain-openai>=1.0,<2.0",
+    "psycopg[binary]>=3.2,<4.0",
+    "psycopg-pool>=3.2,<4.0",
+    "uvicorn[standard]>=0.54,<1.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "httpx>=0.28,<1.0",
+    "pytest>=8,<10",
+]
+agent = [
+    "mcp==2.3.0",
+]
+rag = [
+    "huggingface-hub>=1.0,<2.0",
+    "numpy>=2.0,<3.0",
+    "pgvector>=0.5,<0.6",
+    # EmbeddingGemma 2 的 processor 載入時即需要 PIL，即使只做文字 embedding。
+    "pillow>=10,<13",
+    "sentence-transformers==6.1.0",
+    "transformers==5.20.1",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"trust_agent" = ["data/*.json"]
+"trust_agent.api" = ["static/*.html"]
+"trust_agent.evaluation" = ["datasets/*.jsonl"]
+
+[tool.pytest.ini_options]
+addopts = "-q"
+pythonpath = ["src"]
+testpaths = ["tests"]
+

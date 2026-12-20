@@ -1,0 +1,23 @@
+name: trustflow
+
+services:
+  postgres:
+    image: pgvector/pgvector:0.8.7-pg17-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: trustflow
+      POSTGRES_USER: trustflow
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?請先在 Terminal 設定 POSTGRES_PASSWORD}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - trustflow_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U trustflow -d trustflow"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+
+volumes:
+  trustflow_postgres_data:

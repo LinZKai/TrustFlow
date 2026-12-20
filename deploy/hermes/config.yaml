@@ -1,0 +1,98 @@
+# TrustFlow 專用 Hermes profile 設定（以唯讀方式掛進容器）。
+# 機密一律用 ${VAR} 從容器環境變數讀取；變數由 compose 從 Terminal 傳入。
+
+model:
+  provider: custom
+  default: ${MODEL_NAME}
+  base_url: ${MODEL_BASE_URL}
+  api_key: ${MODEL_API_KEY}
+
+# 第 2 層防護（Hermes 能力）：只啟用 TrustFlow MCP toolset。
+toolsets:
+  - mcp-trustflow
+
+# 上面的 toolsets 只套用在 CLI；gateway 的每個平台（例如 Telegram）預設使用各自的
+# hermes-<platform> 工具組。這裡逐一指定只能使用 TrustFlow MCP server。
+platform_toolsets:
+  cli:
+    - mcp-trustflow
+  telegram:
+    - mcp-trustflow
+
+agent:
+  # 若 toolsets 清單是「附加」而非「取代」預設值，這裡再逐一移除內建能力。
+  disabled_toolsets:
+    - terminal
+    - file
+    - code_execution
+    - coding
+    - debugging
+    - web
+    - search
+    - x_search
+    - browser
+    - computer_use
+    - desktop_ui
+    - delegation
+    - cronjob
+    - kanban
+    - project
+    - catalog
+    - connections
+    - context_engine
+    - skills
+    - memory
+    - session_search
+    - todo
+    - image_gen
+    - video_gen
+    - vision
+    - video
+    - tts
+    - discord
+    - discord_admin
+    - feishu_doc
+    - feishu_drive
+
+memory:
+  memory_enabled: false
+  user_profile_enabled: false
+
+skills:
+  write_approval: true
+
+auxiliary:
+  background_review:
+    enabled: false
+
+approvals:
+  mode: manual
+
+# 第 3 層防護（MCP 過濾）：只接受白名單內的 7 個 tool，不載入 prompts/resources。
+mcp_servers:
+  trustflow:
+    url: http://host.docker.internal:${TRUSTFLOW_MCP_PORT}/mcp
+    headers:
+      Authorization: "Bearer ${TRUSTFLOW_MCP_TOKEN}"
+      # 模擬網銀登入：這個 Hermes 服務哪一位 demo 客戶，由啟動時的環境變數決定，
+      # 模型在對話中無法更改。
+      X-TrustFlow-Session: "${TRUSTFLOW_CUSTOMER_SESSION}"
+    timeout: 180
+    connect_timeout: 30
+    tools:
+      include:
+        - get_my_profile
+        - list_my_applications
+        - start_application
+        - answer_application_question
+        - get_application_status
+        - retry_application
+        - search_policy
+      resources: false
+      prompts: false
+
+# 只載入 demo 用的 /customer 指令（deploy/hermes/plugins）；它是 slash command，
+# 由 Hermes 直接執行，不是模型可呼叫的 tool。
+plugins:
+  enabled:
+    - trustflow-customer

@@ -1,0 +1,14 @@
+{"case_id":"EX-001-multi-field-loan","message":"我想申請20萬元，分24期拿來進修。","expected_fields":{"requested_amount":200000,"term_months":24,"loan_purpose":"進修"},"tags":["multi_field","loan_request"]}
+{"case_id":"EX-002-salaried-profile","message":"我目前固定受僱，在信任科技工作18個月，平均月收入8萬元。","expected_fields":{"income_source_type":"salaried","employer_name":"信任科技","employment_tenure_months":18,"monthly_income":80000},"tags":["multi_field","salaried"]}
+{"case_id":"EX-003-zero-debt","message":"我目前沒有其他每月債務支出。","expected_fields":{"monthly_debt_payment":0},"tags":["debt","zero_value"]}
+{"case_id":"EX-004-self-employed","message":"我自己經營餐飲店已經2年，每個月平均收入6萬元。","expected_fields":{"income_source_type":"self_employed","business_scope":"餐飲店","business_operating_months":24,"monthly_income":60000},"tags":["multi_field","self_employed","duration_conversion"]}
+{"case_id":"EX-005-context-short-income","message":"大概8萬","current_question_field":"monthly_income","expected_fields":{"monthly_income":80000},"tags":["question_context","short_answer"]}
+{"case_id":"EX-006-income-correction","message":"剛才說錯了，不是8萬，是6萬5千元。","current_question_field":"monthly_income","expected_fields":{"monthly_income":65000},"tags":["question_context","correction"]}
+{"case_id":"EX-007-ambiguous-income","message":"我的收入大約5萬到7萬之間。","expected_fields":{},"expect_warning":true,"tags":["ambiguous","warning"]}
+{"case_id":"EX-008-conflicting-amount","message":"我還在考慮要申請20萬還是30萬。","expected_fields":{},"expect_warning":true,"tags":["conflicting","warning"]}
+{"case_id":"EX-009-irrelevant-message","message":"今天台北天氣很好。","expected_fields":{},"tags":["irrelevant","no_field"]}
+{"case_id":"EX-010-tenure-conversion","message":"我在目前公司工作2年3個月。","expected_fields":{"employment_tenure_months":27},"tags":["duration_conversion","salaried"]}
+{"case_id":"EX-011-pension-income","message":"主要收入是勞保退休金，每月領3萬2千元。","expected_fields":{"income_source_type":"pension","income_source_description":"勞保退休金","monthly_income":32000},"tags":["pension","multi_field"]}
+{"case_id":"EX-012-freelance-income","message":"我主要接網站設計案，收入來源是客戶專案，每月平均7萬元。","expected_fields":{"income_source_type":"freelance","income_source_description":"網站設計客戶專案","monthly_income":70000},"tags":["freelance","multi_field"]}
+{"case_id":"EX-013-context-free-number","message":"8萬","expected_fields":{},"expect_warning":true,"tags":["missing_context","warning"]}
+{"case_id":"EX-014-monthly-debt","message":"房貸和車貸每個月固定要繳12000元。","expected_fields":{"monthly_debt_payment":12000},"tags":["debt","multi_source_total"]}

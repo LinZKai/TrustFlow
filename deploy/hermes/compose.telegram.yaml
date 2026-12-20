@@ -1,0 +1,62 @@
+# TrustFlow 的 Telegram 版 Hermes：背景常駐，用 /customer 指令切換 demo 客戶。
+#   docker compose -f deploy/hermes/compose.telegram.yaml up -d
+# 安全設定與 compose.yaml（終端機版）相同；修改時兩個檔案要一起改。
+name: trustflow-telegram
+
+x-hermes-base: &hermes-base
+  # 固定為實際測試過的版本（stable，2026-11-19 建置），避免 demo 前 image 更新改變行為。
+  # 升級時：docker pull nousresearch/hermes-agent:stable，跑過驗收清單後再更新 digest。
+  image: nousresearch/hermes-agent@sha256:3e9fe4c6ef36490f43aa0d0d80f9df64e9c92a576eee3042f1a97c8813c05355
+  cap_drop:
+    - ALL
+  # image 的 s6 初始化以 root 執行：chown /opt/data（權限 700、屬於 hermes）後
+  # 以 s6-setuidgid 降為 hermes 使用者。只補回這段流程需要的最小權限；
+  # 其餘預設權限（NET_RAW、MKNOD、SYS_CHROOT 等）維持移除。
+  cap_add:
+    - CHOWN
+    - DAC_OVERRIDE
+    - FOWNER
+    - SETUID
+    - SETGID
+    # /exit 後 s6（root）要對 hermes 使用者的背景 gateway 送停止信號；
+    # 少了 KILL，關機流程會卡住，容器不會結束，下次啟動出現
+    # 「Gateway connection failed」。
+    - KILL
+  security_opt:
+    - no-new-privileges:true
+  pids_limit: 256
+  mem_limit: 2g
+  # 不對外開任何 port；只需要連出到模型 endpoint、主機上的 TrustFlow MCP server
+  # 與 Telegram API。
+
+x-model-env: &model-env
+  MODEL_NAME: ${MODEL_NAME:?請先在 Terminal 設定 MODEL_NAME}
+  MODEL_BASE_URL: ${MODEL_BASE_URL:?請先在 Terminal 設定 MODEL_BASE_URL}
+  MODEL_API_KEY: ${MODEL_API_KEY:?請先在 Terminal 設定 MODEL_API_KEY}
+  TRUSTFLOW_MCP_TOKEN: ${TRUSTFLOW_MCP_TOKEN:?請先在 Terminal 設定 TRUSTFLOW_MCP_TOKEN}
+  # 須與 TrustFlow MCP server 的 TRUSTFLOW_MCP_PORT 相同
+  TRUSTFLOW_MCP_PORT: ${TRUSTFLOW_MCP_PORT:-18790}
+
+services:
+  telegram:
+    <<: *hermes-base
+    command: ["gateway", "run"]
+    # 背景常駐；電腦重開機後 Docker Desktop 啟動時自動恢復。
+    restart: unless-stopped
+    environment:
+      <<: *model-env
+      # 固定為可切換模式：目前客戶由 /customer 指令經 TrustFlow demo 端點決定。
+      TRUSTFLOW_CUSTOMER_SESSION: demo-switch
+      TRUSTFLOW_DEMO_LOGIN_TOKEN: ${TRUSTFLOW_DEMO_LOGIN_TOKEN:?請先在 Terminal 設定 TRUSTFLOW_DEMO_LOGIN_TOKEN（須與 MCP server 相同）}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:?請先在 Terminal 設定 TELEGRAM_BOT_TOKEN（向 BotFather 申請）}
+      # 只允許這些 Telegram user ID 使用；不設定就無法啟動，避免 bot 對任何人開放。
+      TELEGRAM_ALLOWED_USERS: ${TELEGRAM_ALLOWED_USERS:?請先在 Terminal 設定 TELEGRAM_ALLOWED_USERS（你自己的 Telegram user ID）}
+    volumes:
+      # 與終端機版分開保存對話紀錄，避免兩個 gateway 共用同一份狀態。
+      - hermes_telegram_data:/opt/data
+      - ./config.yaml:/opt/data/config.yaml:ro
+      - ./SOUL.md:/opt/data/SOUL.md:ro
+      - ./plugins/trustflow-customer:/opt/data/plugins/trustflow-customer:ro
+
+volumes:
+  hermes_telegram_data:
